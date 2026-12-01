@@ -1,0 +1,14 @@
+{
+  "name": "employee-location-tracking-system",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "backend"
+  ],
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "start": "npm run start --workspace=backend"
+  }
+}
