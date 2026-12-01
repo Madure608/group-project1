@@ -25,8 +25,29 @@ const io = new Server(server, {
 const socketUsers = new Map()
 const userSocketCounts = new Map()
 
+let isConnected = false
+
+const connectDB = async () => {
+  if (isConnected) return
+  if (!process.env.MONGO_URI) throw new Error('MONGO_URI is required')
+  if (!process.env.JWT_SECRET) throw new Error('JWT_SECRET is required')
+  await mongoose.connect(process.env.MONGO_URI)
+  isConnected = true
+}
+
 app.use(cors({ origin: allowedOrigin }))
 app.use(express.json())
+
+app.use(async (req, res, next) => {
+  try {
+    await connectDB()
+    next()
+  } catch (error) {
+    console.error('Database connection failed:', error)
+    res.status(500).json({ message: 'Database connection error' })
+  }
+})
+
 app.use('/api/auth', authRoutes)
 app.use('/api/locations', locationRoutes)
 app.use('/api/employees', employeeRoutes)
@@ -161,15 +182,7 @@ io.on('connection', socket => {
 })
 
 const start = async () => {
-  if (!process.env.MONGO_URI) {
-    throw new Error('MONGO_URI is required')
-  }
-
-  if (!process.env.JWT_SECRET) {
-    throw new Error('JWT_SECRET is required')
-  }
-
-  await mongoose.connect(process.env.MONGO_URI)
+  await connectDB()
 
   const port = Number(process.env.PORT) || 5000
   server.listen(port, () => {
@@ -184,4 +197,4 @@ if (require.main === module) {
   })
 }
 
-module.exports = { app, io, server, start }
+module.exports = app
