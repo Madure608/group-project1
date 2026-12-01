@@ -42,17 +42,17 @@
     <main class="container">
       <div class="row justify-content-center">
         <div class="col-12 d-flex justify-content-center">
-          <section class="login-card bg-white p-4 p-sm-5" aria-labelledby="loginTitle">
+          <section class="login-card bg-white p-4 p-sm-5" aria-labelledby="authTitle">
             <header class="mb-4">
               <div class="brand-mark d-flex align-items-center justify-content-center fw-bold mb-4" aria-hidden="true">
                 ET
               </div>
               <p class="text-primary text-uppercase fw-semibold small mb-2">Employee Tracker</p>
-              <h1 class="h3 fw-bold mb-2" id="loginTitle">Admin sign in</h1>
-              <p class="text-secondary mb-0">Sign in to manage your team and locations.</p>
+              <h1 class="h3 fw-bold mb-2" id="authTitle">Admin sign in</h1>
+              <p class="text-secondary mb-0" id="authDescription">Sign in to manage your team and locations.</p>
             </header>
 
-            <div class="alert alert-danger" id="loginError" role="alert" aria-live="assertive" hidden></div>
+            <div class="alert alert-danger" id="authMessage" role="alert" aria-live="assertive" hidden></div>
 
             <form id="loginForm">
               <div class="mb-3">
@@ -82,6 +82,60 @@
               <button class="btn btn-primary btn-lg w-100 fw-semibold" id="loginButton" type="submit">
                 Sign in
               </button>
+            </form>
+
+            <p class="text-center small mt-4 mb-0" id="registerLinkContainer" hidden>
+              <a class="link-primary fw-semibold text-decoration-none" id="showRegisterLink" href="#register">
+                Create an Admin Account
+              </a>
+            </p>
+
+            <form id="registerForm" hidden>
+              <div class="mb-3">
+                <label for="registerName" class="form-label fw-medium">Name</label>
+                <input
+                  type="text"
+                  class="form-control"
+                  id="registerName"
+                  name="name"
+                  autocomplete="name"
+                  placeholder="Your name"
+                  required
+                >
+              </div>
+              <div class="mb-3">
+                <label for="registerEmail" class="form-label fw-medium">Email address</label>
+                <input
+                  type="email"
+                  class="form-control"
+                  id="registerEmail"
+                  name="email"
+                  autocomplete="email"
+                  placeholder="name@company.com"
+                  required
+                >
+              </div>
+              <div class="mb-4">
+                <label for="registerPassword" class="form-label fw-medium">Password</label>
+                <input
+                  type="password"
+                  class="form-control"
+                  id="registerPassword"
+                  name="password"
+                  autocomplete="new-password"
+                  minlength="8"
+                  placeholder="Create a password"
+                  required
+                >
+              </div>
+              <button class="btn btn-primary btn-lg w-100 fw-semibold" id="registerButton" type="submit">
+                Create account
+              </button>
+              <p class="text-center small mt-4 mb-0">
+                <a class="link-primary fw-semibold text-decoration-none" id="showLoginLink" href="#login">
+                  Back to Sign In
+                </a>
+              </p>
             </form>
 
             <p class="text-secondary text-center small mt-4 mb-0">
