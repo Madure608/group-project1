@@ -8,7 +8,7 @@ import { AppState, Platform } from 'react-native'
 export const API_URL = (
   Constants.expoConfig?.extra?.apiBaseUrl ||
   process.env.EXPO_PUBLIC_API_URL ||
-  'http://192.168.1.88:5001'
+  'https://group-project1-employee-tracking-sy.vercel.app'
 ).replace(/\/+$/, '')
 export const LOCATION_TASK_NAME = 'employee-location-background-task'
 export const LOCATION_OPTIONS = {

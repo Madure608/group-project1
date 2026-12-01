@@ -6,6 +6,6 @@ module.exports = ({ config }) => ({
   extra: {
     ...config.extra,
     ...appConfig.extra,
-    apiBaseUrl: process.env.EXPO_PUBLIC_API_URL || process.env.API_BASE_URL || 'http://192.168.1.88:5001'
+    apiBaseUrl: process.env.EXPO_PUBLIC_API_URL || process.env.API_BASE_URL || 'https://group-project1-employee-tracking-sy.vercel.app'
   }
 })
