@@ -46,6 +46,17 @@
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
+    },
+    "extra": {
+      "apiBaseUrl": "https://group-project1-employee-tracking-sy.vercel.app",
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "c096f687-1279-499c-847e-9092bf468fc1"
+      }
     }
   }
 }

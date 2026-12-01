@@ -3,6 +3,10 @@ const appConfig = require('./app.json').expo
 module.exports = ({ config }) => ({
   ...config,
   ...appConfig,
+  android: {
+    ...appConfig.android,
+    package: 'com.nexacode.employeetracker'
+  },
   extra: {
     ...config.extra,
     ...appConfig.extra,
