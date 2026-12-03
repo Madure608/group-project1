@@ -136,6 +136,17 @@ if (
   }
 
   const setEmployeeInactive = userId => {
+    const marker = liveMarkers.get(userId)
+
+    if (marker) {
+      map.removeLayer(marker)
+      liveMarkers.delete(userId)
+    }
+
+    if (selectedEmployeeId === userId) {
+      selectedEmployeeId = null
+    }
+
     const employee = employees.get(userId)
 
     if (!employee) {
@@ -144,10 +155,6 @@ if (
 
     employee.isActive = false
     employees.set(userId, employee)
-
-    if (selectedEmployeeId === userId) {
-      selectedEmployeeId = null
-    }
 
     renderEmployees()
   }
@@ -283,6 +290,11 @@ if (
       .bindPopup(location.name)
 
     liveMarkers.set(location.userId, newMarker)
+    const activeCoordinates = Array.from(
+      liveMarkers.values(),
+      activeMarker => activeMarker.getLatLng()
+    )
+    map.fitBounds(L.latLngBounds(activeCoordinates).pad(0.15), { maxZoom: 12 })
   }
 
   const connectSocket = () => {
