@@ -38,6 +38,8 @@ const formatCoordinate = value => (
 export default function App() {
   const [appReady, setAppReady] = useState(false)
   const [employee, setEmployee] = useState(null)
+  const [isRegistering, setIsRegistering] = useState(false)
+  const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [currentLocation, setCurrentLocation] = useState(null)
@@ -227,6 +229,69 @@ export default function App() {
     }
   }
 
+  const handleRegister = async () => {
+    if (!name.trim() || !email.trim() || !password) {
+      setErrorMessage('Enter your name, email address, and password.')
+      return
+    }
+
+    if (password.length < 8) {
+      setErrorMessage('Password must be at least 8 characters long.')
+      return
+    }
+
+    setIsBusy(true)
+    setErrorMessage('')
+
+    try {
+      const response = await fetch(`${API_URL}/api/auth/register`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          name: name.trim(),
+          email: email.trim(),
+          password,
+          role: 'employee'
+        })
+      })
+      const result = await response.json().catch(() => ({}))
+
+      if (!response.ok) {
+        throw new Error(result.message || 'Unable to create your account.')
+      }
+
+      if (result.role !== 'employee') {
+        throw new Error('This account does not have employee access.')
+      }
+
+      if (!result.token || !result.userId) {
+        throw new Error('The server did not return a valid employee session.')
+      }
+
+      const session = {
+        token: result.token,
+        userId: result.userId,
+        name: result.name || name.trim()
+      }
+
+      await AsyncStorage.multiSet([
+        [TOKEN_KEY, session.token],
+        [USER_ID_KEY, session.userId],
+        [NAME_KEY, session.name],
+        [SHIFT_ACTIVE_KEY, 'false']
+      ])
+      setEmployee(session)
+      setName('')
+      setPassword('')
+    } catch (error) {
+      setErrorMessage(error.message || 'Unable to create your account. Please try again.')
+    } finally {
+      setIsBusy(false)
+    }
+  }
+
   const handleStartShift = async () => {
     if (Platform.OS === 'web') {
       setErrorMessage('GPS shift tracking is available in the iOS and Android apps.')
@@ -410,10 +475,30 @@ export default function App() {
               <Text style={styles.brandMarkText}>ET</Text>
             </View>
             <Text style={styles.eyebrow}>EMPLOYEE TRACKER</Text>
-            <Text style={styles.loginTitle}>Welcome back</Text>
-            <Text style={styles.subtitle}>Sign in to start your shift and share your location.</Text>
+            <Text style={styles.loginTitle}>
+              {isRegistering ? 'Create account' : 'Welcome back'}
+            </Text>
+            <Text style={styles.subtitle}>
+              {isRegistering
+                ? 'Register as an employee to start using the app.'
+                : 'Sign in to start your shift and share your location.'}
+            </Text>
 
             <View style={styles.form}>
+              {isRegistering ? (
+                <>
+                  <Text style={styles.label}>Name</Text>
+                  <TextInput
+                    autoCapitalize="words"
+                    autoComplete="name"
+                    onChangeText={setName}
+                    placeholder="Your name"
+                    placeholderTextColor="#8A94A6"
+                    style={styles.input}
+                    value={name}
+                  />
+                </>
+              ) : null}
               <Text style={styles.label}>Email address</Text>
               <TextInput
                 autoCapitalize="none"
@@ -428,10 +513,10 @@ export default function App() {
               <Text style={styles.label}>Password</Text>
               <TextInput
                 autoCapitalize="none"
-                autoComplete="current-password"
+                autoComplete={isRegistering ? 'new-password' : 'current-password'}
                 onChangeText={setPassword}
-                onSubmitEditing={handleLogin}
-                placeholder="Enter your password"
+                onSubmitEditing={isRegistering ? handleRegister : handleLogin}
+                placeholder={isRegistering ? 'At least 8 characters' : 'Enter your password'}
                 placeholderTextColor="#8A94A6"
                 secureTextEntry
                 style={styles.input}
@@ -441,7 +526,7 @@ export default function App() {
               <Pressable
                 accessibilityRole="button"
                 disabled={isBusy}
-                onPress={handleLogin}
+                onPress={isRegistering ? handleRegister : handleLogin}
                 style={({ pressed }) => [
                   styles.primaryButton,
                   (pressed || isBusy) && styles.buttonPressed
@@ -449,7 +534,24 @@ export default function App() {
               >
                 {isBusy
                   ? <ActivityIndicator color="#FFFFFF" />
-                  : <Text style={styles.primaryButtonText}>Sign in</Text>}
+                  : <Text style={styles.primaryButtonText}>
+                      {isRegistering ? 'Create account' : 'Sign in'}
+                    </Text>}
+              </Pressable>
+              <Pressable
+                accessibilityRole="button"
+                disabled={isBusy}
+                onPress={() => {
+                  setIsRegistering(!isRegistering)
+                  setErrorMessage('')
+                }}
+                style={styles.authToggle}
+              >
+                <Text style={styles.authToggleText}>
+                  {isRegistering
+                    ? 'Already have an account? Sign in'
+                    : "Don't have an account? Register"}
+                </Text>
               </Pressable>
             </View>
           </ScrollView>
@@ -628,6 +730,16 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
     fontSize: 16,
     fontWeight: '700'
+  },
+  authToggle: {
+    alignItems: 'center',
+    marginTop: 22,
+    paddingVertical: 8
+  },
+  authToggleText: {
+    color: '#2459D3',
+    fontSize: 14,
+    fontWeight: '600'
   },
   buttonPressed: {
     opacity: 0.78
