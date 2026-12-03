@@ -30,6 +30,7 @@ const TOKEN_KEY = 'authToken'
 const USER_ID_KEY = 'userId'
 const NAME_KEY = 'employeeName'
 const SHIFT_ACTIVE_KEY = 'shiftActive'
+const SOCKET_PATH = '/api/socket-io/socket.io'
 
 let trackingSocket = null
 let trackingSocketToken = null
@@ -45,6 +46,7 @@ export const connectTrackingSocket = async session => {
       auth: { token: session.token },
       autoConnect: false,
       reconnection: true,
+      path: SOCKET_PATH,
       transports: ['websocket']
     })
     trackingSocketToken = session.token

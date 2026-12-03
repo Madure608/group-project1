@@ -17,6 +17,7 @@ const app = express()
 const server = http.createServer(app)
 const allowedOrigin = process.env.CLIENT_ORIGIN || '*'
 const io = new Server(server, {
+  path: '/api/socket-io/socket.io',
   cors: {
     origin: allowedOrigin,
     methods: ['GET', 'POST']
@@ -61,15 +62,17 @@ app.get('/config.js', (req, res) => {
 })
 app.use(express.static(path.resolve(__dirname, '../admin-web')))
 
-io.use((socket, next) => {
+io.use(async (socket, next) => {
   const token = socket.handshake.auth && socket.handshake.auth.token
 
   if (typeof token !== 'string') {
     return next(new Error('Authentication token is required'))
   }
 
+  let identity
+
   try {
-    const identity = jwt.verify(token, process.env.JWT_SECRET)
+    identity = jwt.verify(token, process.env.JWT_SECRET)
 
     if (
       typeof identity.userId !== 'string' ||
@@ -77,24 +80,27 @@ io.use((socket, next) => {
     ) {
       return next(new Error('Invalid authentication token'))
     }
-
-    User.findById(identity.userId).select('name role').then(user => {
-      if (!user || user.role !== identity.role) {
-        return next(new Error('Invalid authentication token'))
-      }
-
-      socket.data.user = {
-        userId: user._id.toString(),
-        name: user.name,
-        role: user.role
-      }
-      return next()
-    }).catch(error => {
-      console.error('Socket authentication failed:', error)
-      return next(new Error('Unable to authenticate socket'))
-    })
   } catch (error) {
     return next(new Error('Invalid authentication token'))
+  }
+
+  try {
+    await connectDB()
+    const user = await User.findById(identity.userId).select('name role')
+
+    if (!user || user.role !== identity.role) {
+      return next(new Error('Invalid authentication token'))
+    }
+
+    socket.data.user = {
+      userId: user._id.toString(),
+      name: user.name,
+      role: user.role
+    }
+    return next()
+  } catch (error) {
+    console.error('Socket authentication failed:', error)
+    return next(new Error('Unable to authenticate socket'))
   }
 })
 
@@ -197,4 +203,4 @@ if (require.main === module) {
   })
 }
 
-module.exports = app
+module.exports = server
