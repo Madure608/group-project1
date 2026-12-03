@@ -287,7 +287,9 @@ if (
 
   const connectSocket = () => {
     socket = io(API_BASE_URL, {
-      auth: { token }
+      auth: { token },
+      path: '/api/socket-io/socket.io',
+      transports: ['websocket']
     })
 
     socket.on('connect', () => {
