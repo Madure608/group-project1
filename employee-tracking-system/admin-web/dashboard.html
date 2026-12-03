@@ -42,6 +42,7 @@
         flex-direction: column;
         width: 300px;
         padding: 1.25rem;
+        overflow-y: auto;
         background: #fff;
         border-right: 1px solid #e5e9f0;
         box-shadow: 0.5rem 0 1.5rem rgba(19, 38, 67, 0.04);
@@ -175,6 +176,50 @@
           </button>
           <div class="alert alert-danger small mt-3 mb-0" id="dashboardMessage" role="alert" hidden></div>
         </section>
+
+        <details class="border-top pt-3 mt-3">
+          <summary class="fw-semibold text-primary">Add another admin</summary>
+          <form id="adminForm" class="mt-3">
+            <div class="mb-3">
+              <label for="adminName" class="form-label small fw-medium">Name</label>
+              <input
+                type="text"
+                class="form-control"
+                id="adminName"
+                name="name"
+                autocomplete="name"
+                required
+              >
+            </div>
+            <div class="mb-3">
+              <label for="adminEmail" class="form-label small fw-medium">Email address</label>
+              <input
+                type="email"
+                class="form-control"
+                id="adminEmail"
+                name="email"
+                autocomplete="email"
+                required
+              >
+            </div>
+            <div class="mb-3">
+              <label for="adminPassword" class="form-label small fw-medium">Temporary password</label>
+              <input
+                type="password"
+                class="form-control"
+                id="adminPassword"
+                name="password"
+                autocomplete="new-password"
+                minlength="8"
+                required
+              >
+            </div>
+            <button type="submit" class="btn btn-primary w-100" id="adminButton">
+              Create admin
+            </button>
+            <div class="alert small mt-3 mb-0" id="adminMessage" role="status" aria-live="polite" hidden></div>
+          </form>
+        </details>
       </aside>
 
       <main class="map-panel" aria-label="Employee location map">

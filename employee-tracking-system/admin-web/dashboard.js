@@ -32,6 +32,9 @@ if (
   const historyButton = document.getElementById('historyButton')
   const clearHistoryButton = document.getElementById('clearHistoryButton')
   const dashboardMessage = document.getElementById('dashboardMessage')
+  const adminForm = document.getElementById('adminForm')
+  const adminButton = document.getElementById('adminButton')
+  const adminMessage = document.getElementById('adminMessage')
   const connectionDot = document.getElementById('connectionDot')
   const connectionLabel = document.getElementById('connectionLabel')
   const employees = new Map()
@@ -59,6 +62,12 @@ if (
   const clearMessage = () => {
     dashboardMessage.textContent = ''
     dashboardMessage.hidden = true
+  }
+
+  const showAdminMessage = (message, success = false) => {
+    adminMessage.className = `alert small mt-3 mb-0 alert-${success ? 'success' : 'danger'}`
+    adminMessage.textContent = message
+    adminMessage.hidden = !message
   }
 
   const setConnectionStatus = (connected, message) => {
@@ -317,6 +326,51 @@ if (
       socket.disconnect()
     }
     window.location.assign('index.html')
+  })
+
+  adminForm.addEventListener('submit', async event => {
+    event.preventDefault()
+    showAdminMessage('')
+    adminButton.disabled = true
+    adminButton.textContent = 'Creating admin...'
+
+    const formData = new FormData(adminForm)
+
+    try {
+      const response = await fetch(`${API_BASE_URL}/api/auth/admins`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`
+        },
+        body: JSON.stringify({
+          name: formData.get('name'),
+          email: formData.get('email'),
+          password: formData.get('password')
+        })
+      })
+      const result = await response.json().catch(() => ({}))
+
+      if (response.status === 401 || response.status === 403) {
+        localStorage.removeItem('token')
+        window.location.replace('index.html')
+        return
+      }
+
+      if (!response.ok) {
+        throw new Error(result.message || 'Unable to create admin account')
+      }
+
+      adminForm.reset()
+      showAdminMessage('Admin account created successfully.', true)
+    } catch (error) {
+      showAdminMessage(error.message === 'Failed to fetch'
+        ? 'Unable to reach the server. Please try again later.'
+        : error.message)
+    } finally {
+      adminButton.disabled = false
+      adminButton.textContent = 'Create admin'
+    }
   })
 
   historyButton.addEventListener('click', loadHistory)

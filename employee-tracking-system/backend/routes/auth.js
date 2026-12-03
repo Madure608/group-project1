@@ -4,6 +4,7 @@ const jwt = require('jsonwebtoken')
 const { randomUUID } = require('crypto')
 const AdminRegistration = require('../models/AdminRegistration')
 const User = require('../models/User')
+const authenticate = require('../middleware/authenticate')
 
 const router = express.Router()
 const ADMIN_REGISTRATION_ID = 'initial-admin'
@@ -115,6 +116,54 @@ router.post('/register-admin', async (req, res) => {
         console.error('Failed to release admin registration claim:', error)
       }
     }
+  }
+})
+
+router.post('/admins', authenticate, async (req, res) => {
+  if (req.user.role !== 'admin') {
+    return res.status(403).json({ message: 'Administrator access is required' })
+  }
+
+  const { name, email, password } = req.body || {}
+
+  if (
+    typeof name !== 'string' ||
+    !name.trim() ||
+    typeof email !== 'string' ||
+    !email.trim() ||
+    typeof password !== 'string' ||
+    password.length < 8
+  ) {
+    return res.status(400).json({ message: 'Valid name, email, and password are required' })
+  }
+
+  try {
+    const normalizedEmail = email.trim().toLowerCase()
+
+    if (await User.exists({ email: normalizedEmail })) {
+      return res.status(409).json({ message: 'An account with this email already exists' })
+    }
+
+    const hashedPassword = await bcrypt.hash(password, 12)
+    const user = await User.create({
+      name: name.trim(),
+      email: normalizedEmail,
+      password: hashedPassword,
+      role: 'admin'
+    })
+
+    return res.status(201).json({
+      message: 'Admin account created',
+      name: user.name,
+      email: user.email
+    })
+  } catch (error) {
+    if (error.code === 11000) {
+      return res.status(409).json({ message: 'An account with this email already exists' })
+    }
+
+    console.error('Admin account creation failed:', error)
+    return res.status(500).json({ message: 'Unable to create admin account' })
   }
 })
 
